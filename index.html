@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Locadora de Video Games</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+      margin: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .card.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #333;
+      font-size: 28px;
+    }
+
+    .descricao {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .grupo {
+      margin-bottom: 20px;
+    }
+
+    .grupo label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .grupo input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .grupo input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: white;
+    }
+
+    .btn-login {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-cadastro {
+      background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+
+    .btn-cadastro:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(67, 233, 123, 0.4);
+    }
+
+    .link {
+      text-align: center;
+      margin-top: 20px;
+      color: #667eea;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .link:hover {
+      color: #764ba2;
+      text-decoration: underline;
+    }
+
+    .mensagem {
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+      font-size: 14px;
+      display: none;
+    }
+
+    .mensagem.sucesso {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      display: block;
+    }
+
+    .mensagem.erro {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      display: block;
+    }
+
+    .dashboard {
+      display: none;
+      padding: 30px;
+      background: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    .dashboard.active {
+      display: block;
+    }
+
+    .topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .topo h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .logout {
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .logout:hover {
+      background: #b91c1c;
+      transform: translateY(-2px);
+    }
+
+    .menu {
+      display: flex;
+      gap: 15px;
+    }
+
+    .menu button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .menu button:hover {
+      transform: translateY(-2px);
+    }
+
+    .games {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+    }
+
+    .game-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .game-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .game-info {
+      padding: 20px;
+    }
+
+    .game-info h2 {
+      margin-bottom: 10px;
+      color: #333;
+      font-size: 20px;
+    }
+
+    .game-info p {
+      color: #666;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .btn-locar {
+      width: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .btn-locar:hover {
+      transform: translateY(-2px);
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 20px;
+      padding: 30px;
+      position: relative;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .imagem-modal {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      border-radius: 15px;
+      margin-bottom: 20px;
+    }
+
+    .fechar {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 24px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #999;
+      transition: all 0.3s ease;
+    }
+
+    .fechar:hover {
+      color: #333;
+    }
+
+    .game-detalhes {
+      margin: 15px 0;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 10px;
+    }
+
+    .game-detalhes p {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- SISTEMA DE LOGIN/CADASTRO -->
+  <div class="container">
+    <!-- TELA DE LOGIN -->
+    <div class="card active" id="telaLogin">
+      <h1>Login</h1>
+      <p class="descricao">Entre na sua conta</p>
+      
+      <div id="loginMensagem" class="mensagem"></div>
+      
+      <form id="formLogin">
+        <div class="grupo">
+          <label>E-mail</label>
+          <input type="email" id="emailLogin" placeholder="Digite seu e-mail" required>
+        </div>
+
+        <div class="grupo">
+          <label>Senha</label>
+          <input type="password" id="senhaLogin" placeholder="Digite sua senha" required>
+        </div>
+
+        <button type="submit" class="btn btn-login">Entrar</button>
+      </form>
+
+      <div class="link" onclick="abrirCadastro()">
+        Não possui cadastro? Cadastre-se
+      </div>
+    </div>
+
+    <!-- TELA DE CADASTRO -->
+    <div class="card" id="telaCadastro">
+      <h1>Cadastro</h1>
+      <p class="descricao">Crie sua conta gratuitamente</p>
+      
+      <div id="cadastroMensagem" class="mensagem"></div>
+      
+      <form id="formCadastro">
+        <div class="grupo">
+          <label>Nome Completo</label>
+          <input type="text" id="nomeCadastro" placeholder="Digite seu nome" required>
+        </div>
+
+        <div class="grupo">
+          <label>E-mail</label>
+          <input type="email" id="emailCadastro" placeholder="Digite seu e-mail" required>
+        </div>
+
+        <div class="grupo">
+          <label>Senha</label>
+          <input type="password" id="senhaCadastro" placeholder="Digite sua senha" required>
+        </div>
+
+        <div class="grupo">
+          <label>Confirmar Senha</label>
+          <input type="password" id="confirmarSenha" placeholder="Confirme sua senha" required>
+        </div>
+
+        <button type="submit" class="btn btn-cadastro">Cadastrar</button>
+      </form>
+
+      <div class="link" onclick="voltarLogin()">
+        Voltar para Login
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PRINCIPAL -->
+  <div class="dashboard" id="dashboard">
+    <div class="topo">
+      <h1>🎮 Locadora de Games</h1>
+      <div class="menu">
+        <button onclick="abrirLocacoes()">📋 Minhas Locações</button>
+        <button class="logout" onclick="logout()">🚪 Sair</button>
+      </div>
+    </div>
+
+    <div class="games" id="listaGames">
+      <!-- GAME 1 - God of War -->
+      <div class="game-card">
+        <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400" alt="God of War Ragnarök">
+        <div class="game-info">
+          <h2>🎮 God of War Ragnarök</h2>
+          <p>🎮 PlayStation 5 | ⭐ Ação/Aventura</p>
+          <button class="btn-locar" onclick="abrirDetalhes('God of War Ragnarök', 'R$ 35,00', '7 dias', 'PlayStation 5', 'Ação/Aventura', 'Kratos e Atreus enfrentam novos desafios nos reinos nórdicos.', 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=400')">
+            📖 Ver Detalhes
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME 2 - FIFA/EA Sports -->
+      <div class="game-card">
+        <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400" alt="EA Sports FC 25">
+        <div class="game-info">
+          <h2>⚽ EA Sports FC 25</h2>
+          <p>🎮 Xbox Series X | ⭐ Esportes</p>
+          <button class="btn-locar" onclick="abrirDetalhes('EA Sports FC 25', 'R$ 30,00', '5 dias', 'Xbox Series X', 'Esportes', 'O melhor jogo de futebol com times atualizados e modos inovadores.', 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400')">
+            📖 Ver Detalhes
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME 3 - Call of Duty -->
+      <div class="game-card">
+        <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=400" alt="Call of Duty">
+        <div class="game-info">
+          <h2>🔫 Call of Duty</h2>
+          <p>🎮 PC/PS5 | ⭐ FPS/Ação</p>
+          <button class="btn-locar" onclick="abrirDetalhes('Call of Duty Modern Warfare', 'R$ 35,00', '7 dias', 'PC/PlayStation 5', 'FPS/Ação', 'O melhor FPS com campanha intensa e multiplayer competitivo.', 'https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=400')">
+            📖 Ver Detalhes
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME 4 - GTA V -->
+      <div class="game-card">
+        <img src="https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=400" alt="Grand Theft Auto V">
+        <div class="game-info">
+          <h2>🚗 Grand Theft Auto V</h2>
+          <p>🎮 Multiplataforma | ⭐ Mundo Aberto</p>
+          <button class="btn-locar" onclick="abrirDetalhes('Grand Theft Auto V', 'R$ 25,00', '10 dias', 'PC/PS5/Xbox', 'Mundo Aberto', 'Três criminosos planejam grandes assaltos em Los Santos.', 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=400')">
+            📖 Ver Detalhes
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME 5 - Minecraft -->
+      <div class="game-card">
+        <img src="https://images.unsplash.com/photo-1542751110-97427bbecf20?w=400" alt="Minecraft">
+        <div class="game-info">
+          <h2>⛏️ Minecraft</h2>
+          <p>🎮 PC/Xbox | ⭐ Construção</p>
+          <button class="btn-locar" onclick="abrirDetalhes('Minecraft', 'R$ 15,00', '15 dias', 'PC/Xbox', 'Construção/Sobrevivência', 'Crie, explore e sobreviva em um mundo infinito de blocos.', 'https://images.unsplash.com/photo-1542751110-97427bbecf20?w=400')">
+            📖 Ver Detalhes
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME 6 - The Last of Us -->
+      <div class="game-card">
+        <img src="https://images.unsplash.com/photo-1511882150382-421056c89033?w=400" alt="The Last of Us">
+        <div class="game-info">
+          <h2>🧟 The Last of Us</h2>
+          <p>🎮 PlayStation 5 | ⭐ Sobrevivência</p>
+          <button class="btn-locar" onclick="abrirDetalhes('The Last of Us Part I', 'R$ 40,00', '7 dias', 'PlayStation 5', 'Sobrevivência/Terror', 'Joel e Ellie lutam pela sobrevivência em um mundo pós-apocalíptico.', 'https://images.unsplash.com/photo-1511882150382-421056c89033?w=400')">
+            📖 Ver Detalhes
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME 7 - Spider-Man -->
+      <div class="game-card">
+        <img src="https://images.unsplash.com/photo-1551103782-8ab07afd45c1?w=400" alt="Spider-Man 2">
+        <div class="game-info">
+          <h2>🕷️ Spider-Man 2</h2>
+          <p>🎮 PlayStation 5 | ⭐ Ação</p>
+          <button class="btn-locar" onclick="abrirDetalhes('Spider-Man 2', 'R$ 35,00', '7 dias', 'PlayStation 5', 'Ação/Mundo Aberto', 'Peter Parker e Miles Morales enfrentam novos vilões em Nova York.', 'https://images.unsplash.com/photo-1551103782-8ab07afd45c1?w=400')">
+            📖 Ver Detalhes
+          </button>
+        </div>
+      </div>
+
+      <!-- GAME 8 - Zelda -->
+      <div class="game-card">
+        <img src="https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=400" alt="The Legend of Zelda">
+        <div class="game-info">
+          <h2>🗡️ Zelda: Tears</h2>
+          <p>🎮 Nintendo Switch | ⭐ Aventura</p>
+          <button class="btn-locar" onclick="abrirDetalhes('The Legend of Zelda', 'R$ 35,00', '10 dias', 'Nintendo Switch', 'Aventura', 'Explore Hyrule em uma jornada épica para salvar o reino.', 'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=400')">
+            📖 Ver Detalhes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETALHES -->
+  <div id="modalDetalhes" class="modal">
+    <div class="modal-content">
+      <span class="fechar" onclick="fecharDetalhes()">✕</span>
+      <img id="imagemGame" class="imagem-modal" alt="Game Image">
+      <h1 id="tituloGame"></h1>
+      
+      <div class="game-detalhes">
+        <p><strong>🕹️ Plataforma:</strong> <span id="plataformaGame"></span></p>
+        <p><strong>⭐ Gênero:</strong> <span id="generoGame"></span></p>
+        <p><strong>💰 Preço da locação:</strong> <span id="precoGame"></span></p>
+        <p><strong>⏱️ Tempo de locação:</strong> <span id="tempoGame"></span></p>
+        <p><strong>📝 Descrição:</strong> <span id="descricaoGame"></span></p>
+      </div>
+      
+      <button class="btn-locar" onclick="alugarGame()">✅ Confirmar Aluguel</button>
+    </div>
+  </div>
+
+  <!-- MINHAS LOCAÇÕES -->
+  <div class="dashboard" id="minhasLocacoes">
+    <div class="topo">
+      <h1>📋 Minhas Locações</h1>
+      <button class="logout" onclick="voltarDashboard()">← Voltar</button>
+    </div>
+    <div id="listaLocacoes" class="games"></div>
+  </div>
+
+  <script>
+    // ==================== UTILITÁRIOS DE SEGURANÇA ====================
+    
+    /**
+     * Função para sanitizar HTML e prevenir XSS
+     * @param {string} str - String a ser sanitizada
+     * @returns {string} String sanitizada
+     */
+    function sanitizarHTML(str) {
+      if (!str) return '';
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#x27;',
+        "/": '&#x2F;',
+        '`': '&#x60;',
+        '=': '&#x3D;'
+      };
+      return String(str).replace(/[&<>"'`=/]/g, function(s) {
+        return map[s];
+      });
+    }
+
+    /**
+     * Valida se um email é válido
+     * @param {string} email - Email a ser validado
+     * @returns {boolean} true se válido
+     */
+    function validarEmail(email) {
+      const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      return regex.test(email);
+    }
+
+    /**
+     * Valida se a senha atende aos requisitos mínimos
+     * @param {string} senha - Senha a ser validada
+     * @returns {boolean} true se válida
+     */
+    function validarSenha(senha) {
+      return senha && senha.length >= 8 && /[A-Z]/.test(senha) && /[0-9]/.test(senha);
+    }
+
+    /**
+     * Valida se um campo contém apenas caracteres permitidos
+     * @param {string} valor - Valor a ser validado
+     * @param {string} tipo - Tipo de validação ('nome', 'texto', 'game')
+     * @returns {boolean} true se válido
+     */
+    function validarEntrada(valor, tipo) {
+      if (!valor) return false;
+      const sanitizado = sanitizarHTML(valor);
+      if (sanitizado !== valor) return false;
+      
+      switch(tipo) {
+        case 'nome':
+          return /^[a-zA-ZÀ-ÿ\s]{2,50}$/.test(valor);
+        case 'game':
+          return /^[a-zA-Z0-9\s\-\.&:']{2,100}$/.test(valor);
+        default:
+          return true;
+      }
+    }
+
+    // ==================== BANCO DE DADOS SIMULADO ====================
+    let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+    let locacoes = JSON.parse(localStorage.getItem('locacoes')) || [];
+
+    // ==================== FUNÇÕES DE TELA ====================
+    const container = document.querySelector(".container");
+    const telaLogin = document.getElementById("telaLogin");
+    const telaCadastro = document.getElementById("telaCadastro");
+    const dashboard = document.getElementById("dashboard");
+    const minhasLocacoes = document.getElementById("minhasLocacoes");
+    const listaLocacoesDiv = document.getElementById("listaLocacoes");
+
+    let jogoAtual = {};
+
+    function abrirCadastro() {
+      telaLogin.classList.remove("active");
+      telaCadastro.classList.add("active");
+      limparMensagens();
+    }
+
+    function voltarLogin() {
+      telaCadastro.classList.remove("active");
+      telaLogin.classList.add("active");
+      limparMensagens();
+    }
+
+    function limparMensagens() {
+      const loginMsg = document.getElementById("loginMensagem");
+      const cadastroMsg = document.getElementById("cadastroMensagem");
+      if (loginMsg) loginMsg.className = "mensagem";
+      if (cadastroMsg) cadastroMsg.className = "mensagem";
+    }
+
+    // ==================== SISTEMA DE CADASTRO (CORRIGIDO) ====================
+    document.getElementById("formCadastro").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const nome = document.getElementById("nomeCadastro").value.trim();
+      const email = document.getElementById("emailCadastro").value.trim();
+      const senha = document.getElementById("senhaCadastro").value;
+      const confirmarSenha = document.getElementById("confirmarSenha").value;
+      const mensagemDiv = document.getElementById("cadastroMensagem");
+
+      // Validação de entrada
+      if (!nome || !email || !senha || !confirmarSenha) {
+        mensagemDiv.className = "mensagem erro";
+        mensagemDiv.innerText = "❌ Por favor, preencha todos os campos!";
+        return;
+      }
+
+      // Sanitização e validação do nome
+      if (!validarEntrada(nome, 'nome')) {
+        mensagemDiv.className = "mensagem erro";
+        mensagemDiv.innerText = "❌ Nome inválido! Use apenas letras (2 a 50 caracteres).";
+        return;
+      }
+
+      // Validação de email
+      if (!validarEmail(email)) {
+        mensagemDiv.className = "mensagem erro";
+        mensagemDiv.innerText = "❌ E-mail inválido!";
+        return;
+      }
+
+      // Validação de senha (agora com requisitos mínimos)
+      if (!validarSenha(senha)) {
+        mensagemDiv.className = "mensagem erro";
+        mensagemDiv.innerText = "❌ A senha deve ter no mínimo 8 caracteres, uma letra maiúscula e um número!";
+        return;
+      }
+
+      if (senha !== confirmarSenha) {
+        mensagemDiv.className = "mensagem erro";
+        mensagemDiv.innerText = "❌ As senhas não coincidem!";
+        return;
+      }
+
+      // Verificar se usuário já existe
+      const usuarioExistente = usuarios.find(u => u.email === email);
+      if (usuarioExistente) {
+        mensagemDiv.className = "mensagem erro";
+        mensagemDiv.innerText = "❌ Este e-mail já está cadastrado!";
+        return;
+      }
+
+      // CORREÇÃO: HASH DA SENHA (simulação de bcrypt)
+      // Em produção, usar bcrypt ou similar
+      const salt = "SALT_FIXO_PARA_DEMONSTRACAO";
+      const senhaHash = btoa(salt + senha); // Base64 encoding (simulação)
+
+      const novoUsuario = {
+        id: usuarios.length + 1,
+        nome: sanitizarHTML(nome),
+        email: email,
+        senhaHash: senhaHash,
+        salt: salt
+      };
+
+      usuarios.push(novoUsuario);
+      localStorage.setItem('usuarios', JSON.stringify(usuarios));
+
+      mensagemDiv.className = "mensagem sucesso";
+      mensagemDiv.innerText = "✅ Cadastro realizado com sucesso! Faça login.";
+
+      document.getElementById("formCadastro").reset();
+
+      setTimeout(() => {
+        voltarLogin();
+      }, 1500);
+    });
+
+    // ==================== SISTEMA DE LOGIN (CORRIGIDO) ====================
+    document.getElementById("formLogin").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const email = document.getElementById("emailLogin").value.trim();
+      const senha = document.getElementById("senhaLogin").value;
+      const mensagemDiv = document.getElementById("loginMensagem");
+
+      if (!email || !senha) {
+        mensagemDiv.className = "mensagem erro";
+        mensagemDiv.innerText = "❌ Por favor, preencha todos os campos!";
+        return;
+      }
+
+      // Validação de email
+      if (!validarEmail(email)) {
+        mensagemDiv.className = "mensagem erro";
+        mensagemDiv.innerText = "❌ E-mail inválido!";
+        return;
+      }
+
+      // CORREÇÃO: Prevenção de SQL Injection (simulada)
+      // Agora usamos validação adequada e não concatenamos diretamente
+      const usuario = usuarios.find(u => u.email === email);
+      
+      if (!usuario) {
+        mensagemDiv.className = "mensagem erro";
+        mensagemDiv.innerText = "❌ E-mail ou senha incorretos!";
+        return;
+      }
+
+      // CORREÇÃO: Verificação de senha com hash
+      const senhaHash = btoa(usuario.salt + senha);
+      if (usuario.senhaHash !== senhaHash) {
+        mensagemDiv.className = "mensagem erro";
+        mensagemDiv.innerText = "❌ E-mail ou senha incorretos!";
+        return;
+      }
+
+      // Login bem sucedido
+      mensagemDiv.className = "mensagem sucesso";
+      mensagemDiv.innerText = "✅ Login realizado com sucesso! Redirecionando...";
+      
+      // CORREÇÃO: Não armazenar senha no localStorage
+      const usuarioLogado = {
+        id: usuario.id,
+        nome: usuario.nome,
+        email: usuario.email
+      };
+      
+      localStorage.setItem('usuarioLogado', JSON.stringify(usuarioLogado));
+      localStorage.setItem('sessionToken', btoa(Date.now() + ':' + usuario.id)); // Token de sessão
+
+      setTimeout(() => {
+        container.style.display = "none";
+        dashboard.classList.add("active");
+      }, 1000);
+    });
+
+    // ==================== FUNÇÕES DOS JOGOS (CORRIGIDAS) ====================
+    
+    function abrirDetalhes(nome, preco, tempo, plataforma, genero, descricao, imagem) {
+      // CORREÇÃO: Sanitização dos dados antes de exibir
+      jogoAtual = {
+        nome: sanitizarHTML(nome),
+        preco: sanitizarHTML(preco),
+        tempo: sanitizarHTML(tempo),
+        plataforma: sanitizarHTML(plataforma),
+        genero: sanitizarHTML(genero),
+        descricao: sanitizarHTML(descricao),
+        imagem: imagem
+      };
+
+      document.getElementById("tituloGame").innerText = jogoAtual.nome;
+      document.getElementById("precoGame").innerText = jogoAtual.preco;
+      document.getElementById("tempoGame").innerText = jogoAtual.tempo;
+      document.getElementById("plataformaGame").innerText = jogoAtual.plataforma;
+      document.getElementById("generoGame").innerText = jogoAtual.genero;
+      document.getElementById("descricaoGame").innerText = jogoAtual.descricao;
+      document.getElementById("imagemGame").src = imagem;
+      document.getElementById("imagemGame").alt = jogoAtual.nome;
+      
+      document.getElementById("modalDetalhes").style.display = "flex";
+    }
+
+    function fecharDetalhes() {
+      document.getElementById("modalDetalhes").style.display = "none";
+    }
+
+    function alugarGame() {
+      // CORREÇÃO: Verificação de sessão
+      const sessionToken = localStorage.getItem('sessionToken');
+      const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
+      
+      if (!usuarioLogado || !sessionToken) {
+        alert("❌ Você precisa estar logado para alugar um game!");
+        logout();
+        return;
+      }
+
+      // Validação do token de sessão
+      try {
+        const tokenData = atob(sessionToken).split(':');
+        if (parseInt(tokenData[0]) + 3600000 < Date.now()) {
+          alert("⏰ Sessão expirada. Faça login novamente.");
+          logout();
+          return;
+        }
+        if (parseInt(tokenData[1]) !== usuarioLogado.id) {
+          alert("❌ Sessão inválida.");
+          logout();
+          return;
+        }
+      } catch (e) {
+        alert("❌ Sessão inválida.");
+        logout();
+        return;
+      }
+
+      // Validação do jogo atual
+      if (!jogoAtual.nome || !validarEntrada(jogoAtual.nome, 'game')) {
+        alert("❌ Dados do jogo inválidos.");
+        return;
+      }
+
+      const novaLocacao = {
+        id: Date.now(),
+        usuarioId: usuarioLogado.id,
+        usuarioEmail: usuarioLogado.email,
+        usuarioNome: sanitizarHTML(usuarioLogado.nome),
+        game: jogoAtual.nome,
+        preco: jogoAtual.preco,
+        plataforma: jogoAtual.plataforma,
+        dataLocacao: new Date().toLocaleString(),
+        dataDevolucao: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleString(),
+        status: "Alugado"
+      };
+
+      locacoes.push(novaLocacao);
+      localStorage.setItem('locacoes', JSON.stringify(locacoes));
+
+      alert(`✅ Aluguel confirmado!\n\n🎮 Game: ${jogoAtual.nome}\n💰 Valor: ${jogoAtual.preco}\n📅 Data: ${novaLocacao.dataLocacao}\n⏰ Devolução até: ${novaLocacao.dataDevolucao}`);
+      
+      fecharDetalhes();
+    }
+
+    // ==================== FUNÇÕES DE LOCAÇÕES (CORRIGIDAS) ====================
+    
+    function abrirLocacoes() {
+      dashboard.classList.remove("active");
+      minhasLocacoes.classList.add("active");
+      carregarLocacoes();
+    }
+
+    function carregarLocacoes() {
+      const usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
+      
+      if (!usuarioLogado) {
+        listaLocacoesDiv.innerHTML = "<p style='color:white; text-align:center;'>Faça login para ver suas locações</p>";
+        return;
+      }
+
+      const minhasLocacoesLista = locacoes.filter(l => l.usuarioId === usuarioLogado.id);
+      
+      if (minhasLocacoesLista.length === 0) {
+        listaLocacoesDiv.innerHTML = "<p style='color:white; text-align:center;'>🎮 Você ainda não alugou nenhum game!</p>";
+        return;
+      }
+
+      listaLocacoesDiv.innerHTML = "";
+      minhasLocacoesLista.forEach(locacao => {
+        const card = document.createElement("div");
+        card.classList.add("game-card");
+        // CORREÇÃO: Dados sanitizados ao exibir
+        card.innerHTML = `
+          <div class="game-info">
+            <h2>🎮 ${sanitizarHTML(locacao.game)}</h2>
+            <p><strong>💰 Preço:</strong> ${sanitizarHTML(locacao.preco || 'R$ 30,00')}</p>
+            <p><strong>📅 Data da locação:</strong> ${sanitizarHTML(locacao.dataLocacao)}</p>
+            <p><strong>📌 Status:</strong> ${sanitizarHTML(locacao.status)}</p>
+            <p><strong>👤 Cliente:</strong> ${sanitizarHTML(locacao.usuarioNome || locacao.usuarioEmail)}</p>
+            <p><strong>⏰ Devolução:</strong> ${sanitizarHTML(locacao.dataDevolucao || '7 dias')}</p>
+          </div>
+        `;
+        listaLocacoesDiv.appendChild(card);
+      });
+    }
+
+    function voltarDashboard() {
+      minhasLocacoes.classList.remove("active");
+      dashboard.classList.add("active");
+    }
+
+    function logout() {
+      localStorage.removeItem('usuarioLogado');
+      localStorage.removeItem('sessionToken');
+      dashboard.classList.remove("active");
+      container.style.display = "block";
+      telaLogin.classList.add("active");
+      document.getElementById("formLogin").reset();
+      limparMensagens();
+    }
+
+    // Fechar modal ao clicar fora
+    window.onclick = function(event) {
+      const modal = document.getElementById("modalDetalhes");
+      if (event.target === modal) {
+        fecharDetalhes();
+      }
+    };
+
+    // Verificar usuário logado ao carregar
+    window.onload = function() {
+      const sessionToken = localStorage.getItem('sessionToken');
+      const usuarioLogado = localStorage.getItem('usuarioLogado');
+      
+      if (usuarioLogado && sessionToken) {
+        try {
+          const tokenData = atob(sessionToken).split(':');
+          if (parseInt(tokenData[0]) + 3600000 > Date.now()) {
+            container.style.display = "none";
+            dashboard.classList.add("active");
+          } else {
+            // Token expirado
+            logout();
+          }
+        } catch (e) {
+          logout();
+        }
+      }
+    };
+  </script>
+</body>
+</html>
